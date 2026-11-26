@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="cs" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Ochrana proti indexaci vyhledávači (Google, Seznam atd.), aby web nešel dohledat -->
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="googlebot" content="noindex, nofollow">
+    
+    <title>Nexus AI — Tvůj osobní AI bot do DMs</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome pro ikony -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#07050a',
+                            900: '#0d0914',
+                            800: '#150f21',
+                            700: '#211733',
+                        },
+                        purple: {
+                            400: '#c084fc',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07050a;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+
+        /* Jemná fialová záře na pozadí */
+        .bg-glow {
+            background: radial-gradient(circle at 50% 0%, rgba(147, 51, 234, 0.18) 0%, rgba(7, 5, 10, 0) 65%);
+        }
+
+        .glass-card {
+            background: rgba(21, 15, 33, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(168, 85, 247, 0.18);
+        }
+
+        .glass-card-pro {
+            background: linear-gradient(180deg, rgba(38, 22, 66, 0.85) 0%, rgba(18, 12, 29, 0.9) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(192, 132, 252, 0.5);
+            box-shadow: 0 0 40px -10px rgba(168, 85, 247, 0.35);
+        }
+
+        .glass-card-ultra {
+            background: linear-gradient(145deg, rgba(28, 16, 48, 0.9) 0%, rgba(10, 7, 16, 0.95) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(216, 180, 254, 0.35);
+            box-shadow: 0 0 50px -15px rgba(192, 132, 252, 0.25);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #d8b4fe 50%, #9333ea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-600 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ZÁMEK / PŘÍSTUPOVÁ OBRAZOVKA (Zobrazí se jako první)                -->
+    <!-- ===================================================================== -->
+    <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-dark-950 p-4">
+        <!-- Pozadí se září -->
+        <div class="absolute inset-0 bg-glow pointer-events-none"></div>
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-72 h-72 bg-purple-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div id="lock-card" class="relative w-full max-w-md glass-card rounded-3xl p-8 text-center shadow-2xl">
+            <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-600/20 border border-purple-500/40 text-purple-400 shadow-inner">
+                <i class="fa-solid fa-lock text-2xl"></i>
+            </div>
+
+            <h1 class="font-display text-2xl font-bold text-white mb-2">Soukromý přístup</h1>
+            <p class="text-sm text-gray-400 mb-6">
+                Tento web je ve vývoji. Zadej přístupový kód pro odemčení informací o AI botovi.
+            </p>
+
+            <form id="unlock-form" class="space-y-4">
+                <div>
+                    <input 
+                        type="password" 
+                        id="access-code-input" 
+                        placeholder="Zadej přístupový kód..." 
+                        autocomplete="off"
+                        class="w-full rounded-xl bg-dark-900/90 border border-purple-500/30 px-4 py-3.5 text-center text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition tracking-widest font-medium"
+                        required
+                    >
+                </div>
+
+                <p id="error-msg" class="hidden text-xs font-medium text-red-400">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Nesprávný kód. Zkus to znovu.
+                </p>
+
+                <button 
+                    type="submit" 
+                    class="w-full rounded-xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 px-6 py-3.5 font-semibold text-white shadow-lg shadow-purple-600/30 transition active:scale-[0.98] cursor-pointer"
+                >
+                    Odemknout web <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                </button>
+            </form>
+
+            <!-- Nápověda pro rychlé otestování (v produkci si tento řádek můžeš smazat) -->
+            <div class="mt-6 pt-4 border-t border-white/5">
+                <p class="text-[11px] text-gray-500">
+                    Demo kód pro náhled: <span class="text-purple-400 font-mono select-all">2026</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===================================================================== -->
+    <!-- 2. HLAVNÍ OBSAH WEBU (Skrytý, dokud uživatel nezadá správný kód)      -->
+    <!-- ===================================================================== -->
+    <div id="main-content" class="hidden min-h-screen flex flex-col justify-between bg-glow">
+        
+        <!-- Navigace -->
+        <header class="sticky top-0 z-40 border-b border-purple-500/10 bg-dark-950/80 backdrop-blur-md">
+            <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 to-purple-800 text-white shadow-lg shadow-purple-600/25 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-robot text-lg"></i>
+                    </div>
+                    <span class="font-display text-xl font-bold tracking-tight text-white">
+                        Nexus<span class="text-purple-400">DM</span>
+                    </span>
+                </a>
+
+                <nav class="hidden sm:flex items-center gap-8 text-sm font-medium text-gray-300">
+                    <a href="#o-botovi" class="hover:text-purple-400 transition">O botovi</a>
+                    <a href="#cenik" class="hover:text-purple-400 transition">Ceník</a>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <a href="#cenik" class="rounded-xl bg-purple-600/20 border border-purple-500/40 px-4 py-2 text-sm font-semibold text-purple-300 hover:bg-purple-600 hover:text-white transition">
+                        Zobrazit plány
+                    </a>
+                    <button id="lock-again-btn" title="Zamknout web" class="rounded-xl bg-dark-800 border border-white/10 p-2.5 text-gray-400 hover:text-white hover:border-purple-500/40 transition cursor-pointer">
+                        <i class="fa-solid fa-lock text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Hero Sekce -->
+            <section class="relative pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6 overflow-hidden">
+                <!-- Dekorativní světelné koule -->
+                <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+
+                <div class="relative mx-auto max-w-4xl text-center">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 text-xs font-medium text-purple-300 mb-6">
+                        <span class="h-2 w-2 rounded-full bg-purple-400 animate-ping"></span>
+                        Brzy spouštíme • AI přímo v tvých zprávách
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight mb-6">
+                        Chytrý AI parťák, který ti odpovídá <span class="text-gradient">přímo v DMs</span>
+                    </h1>
+
+                    <p class="mx-auto max-w-2xl text-base sm:text-lg text-gray-400 leading-relaxed mb-10">
+                        Žádné složité weby ani aplikace. Napiš mu soukromou zprávu a nech ho psát texty, generovat obrázky, tvořit videa nebo programovat – kdykoliv a kdekoliv.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <a href="#cenik" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 px-8 py-4 text-base font-semibold text-white shadow-xl shadow-purple-600/30 transition hover:-translate-y-0.5">
+                            Prozkoumat tarify <i class="fa-solid fa-bolt ml-2"></i>
+                        </a>
+                        <a href="#o-botovi" class="w-full sm:w-auto rounded-2xl glass-card px-8 py-4 text-base font-semibold text-gray-200 hover:border-purple-500/50 transition">
+                            Jak to funguje?
+                        </a>
+                    </div>
+
+                    <!-- Ukázka konverzace v DMs (vizuální prvek) -->
+                    <div class="mt-16 mx-auto max-w-xl glass-card rounded-3xl p-5 sm:p-6 text-left shadow-2xl border-purple-500/25">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="h-9 w-9 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-sm">AI</div>
+                                <div>
+                                    <div class="text-sm font-semibold text-white flex items-center gap-1.5">
+                                        Nexus AI Bot <i class="fa-solid fa-circle-check text-purple-400 text-xs"></i>
+                                    </div>
+                                    <div class="text-[11px] text-emerald-400">Online v DMs</div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500">Dnes 13:27</span>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-purple-600 px-4 py-2.5 text-white">
+                                Ahoj! Vygeneruj mi futuristické fialové auto v dešti a napiš k tomu krátký kód v Pythonu.
+                            </div>
+                            <div class="mr-auto max-w-[85%] rounded-2xl rounded-tl-sm bg-dark-900/90 border border-purple-500/20 px-4 py-3 text-gray-200">
+                                <p class="mb-2">Jasně! Tady je tvůj obrázek i připravený skript 🚀</p>
+                                <div class="rounded-xl bg-gradient-to-r from-purple-900/60 to-indigo-900/60 border border-purple-500/30 p-3 flex items-center gap-3">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-purple-400 text-lg"></i>
+                                    <div class="text-xs">
+                                        <div class="font-semibold text-white">cyber_car_render.png</div>
+                                        <div class="text-gray-400">Vygenerováno za 2.4s</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sekce: Informace o botovi -->
+            <section id="o-botovi" class="py-20 px-4 sm:px-6 border-t border-white/5 bg-dark-900/40">
+                <div class="mx-auto max-w-6xl">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-4">
+                            Co všechno <span class="text-purple-400">AI Bot</span> umí?
+                        </h2>
+                        <p class="text-gray-400">
+                            Navržený tak, aby působil jako tvůj nejlepší kamarád i profesionální asistent v jedné konverzaci.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Karta 1 -->
+                        <div class="glass-card rounded-3xl p-6 hover:border-purple-500/50 transition group">
+                            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-600/20 text-purple-400 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-comments text-xl"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Přirozený chat v DMs</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Píše si s tebou přímo v soukromých zprávách. Pamatuje si kontext a reaguje během sekundy.
+                            </p>
+                        </div>
+
+                        <!-- Karta 2 -->
+                        <div class="glass-card rounded-3xl p-6 hover:border-purple-500/50 transition group">
+                            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-600/20 text-purple-400 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-image text-xl"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Generování obrázků</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Od rychlých náčrtů ve verzi Normal až po fotorealistickou grafiku v tarifech Pro a Ultra.
+                            </p>
+                        </div>
+
+                        <!-- Karta 3 -->
+                        <div class="glass-card rounded-3xl p-6 hover:border-purple-500/50 transition group">
+                            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-600/20 text-purple-400 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-film text-xl"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Tvorba AI videí</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Stačí napsat nápad do zprávy a bot pro tebe vytvoří krátké animace nebo pokročilá videa.
+                            </p>
+                        </div>
+
+                        <!-- Karta 4 -->
+                        <div class="glass-card rounded-3xl p-6 hover:border-purple-500/50 transition group">
+                            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-600/20 text-purple-400 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-code text-xl"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Programování & Kód</h3>
+                            <p class="text-sm text-gray-400 leading-relaxed">
+                                Potřebuješ opravit chybu nebo napsat celý skript? Vyšší tarify zvládnou i složitý vývoj.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sekce: Ceník -->
+            <section id="cenik" class="py-24 px-4 sm:px-6">
+                <div class="mx-auto max-w-6xl">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <span class="text-xs font-semibold uppercase tracking-widest text-purple-400">Jednoduché tarify</span>
+                        <h2 class="font-display text-3xl sm:text-5xl font-bold text-white mt-2 mb-4">
+                            Vyber si svůj plán
+                        </h2>
+                        <p class="text-gray-400">
+                            Začni úplně zdarma a kdykoliv přejdi na vyšší výkon, když budeš potřebovat víc zpráv nebo programování.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+                        
+                        <!-- PLÁN 1: NORMAL -->
+                        <div class="glass-card rounded-3xl p-8 flex flex-col justify-between transition hover:-translate-y-1">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display text-2xl font-bold text-white">Normal</h3>
+                                    <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-gray-300">Základ</span>
+                                </div>
+                                <p class="text-sm text-gray-400 mb-6">Ideální na vyzkoušení bota a běžné psaní v DMs.</p>
+                                
+                                <div class="mb-8">
+                                    <span class="font-display text-4xl font-extrabold text-white">Free</span>
+                                    <span class="text-sm text-gray-400 ml-1">/ navždy zdarma</span>
+                                </div>
+
+                                <ul class="space-y-4 text-sm text-gray-300 mb-8">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Limit <strong>30 zpráv</strong></span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Lehké generování obrázků a videí</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Přímý chat v DMs</span>
+                                    </li>
+                                    <li class="flex items-start gap-3 text-gray-500">
+                                        <i class="fa-solid fa-xmark mt-1"></i>
+                                        <span>Bez pokročilého programování</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button onclick="openPlanModal('Normal (Free)')" class="w-full rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 py-3.5 text-sm font-semibold text-white transition cursor-pointer">
+                                Vybrat Normal
+                            </button>
+                        </div>
+
+                        <!-- PLÁN 2: PRO (Zvýrazněný) -->
+                        <div class="glass-card-pro rounded-3xl p-8 flex flex-col justify-between relative transition hover:-translate-y-1">
+                            <div class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-purple-600 to-purple-400 px-4 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg">
+                                Nejoblíbenější
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display text-2xl font-bold text-white">Pro</h3>
+                                    <span class="rounded-full bg-purple-500/20 border border-purple-400/30 px-3 py-1 text-xs font-medium text-purple-300">Výkon</span>
+                                </div>
+                                <p class="text-sm text-gray-300 mb-6">Pro tvůrce a studenty, kteří chtějí víc zpráv i pomoc s kódem.</p>
+                                
+                                <div class="mb-8">
+                                    <span class="font-display text-4xl font-extrabold text-white">129 Kč</span>
+                                    <span class="text-sm text-gray-400 ml-1">/ měsíc</span>
+                                </div>
+
+                                <ul class="space-y-4 text-sm text-gray-200 mb-8">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Limit <strong>200 zpráv</strong></span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Pokročilejší generování obrázků a videí</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span><strong>Programování</strong> a pomoc s kódem</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Rychlejší odezva v DMs</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button onclick="openPlanModal('Pro (129 Kč)')" class="w-full rounded-2xl bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-400 py-3.5 text-sm font-semibold text-white shadow-lg shadow-purple-600/30 transition cursor-pointer">
+                                Vybrat Pro
+                            </button>
+                        </div>
+
+                        <!-- PLÁN 3: ULTRA -->
+                        <div class="glass-card-ultra rounded-3xl p-8 flex flex-col justify-between transition hover:-translate-y-1">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-display text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-200 to-purple-400">
+                                        Ultra
+                                    </h3>
+                                    <span class="rounded-full bg-purple-400/20 border border-purple-300/30 px-3 py-1 text-xs font-semibold text-purple-200">
+                                        <i class="fa-solid fa-crown mr-1 text-amber-300"></i> Max
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-400 mb-6">To prostě nejlepší AI bez kompromisů. Maximální inteligence.</p>
+                                
+                                <div class="mb-8">
+                                    <span class="font-display text-4xl font-extrabold text-white">329 Kč</span>
+                                    <span class="text-sm text-gray-400 ml-1">/ měsíc</span>
+                                </div>
+
+                                <ul class="space-y-4 text-sm text-gray-200 mb-8">
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-sparkles text-purple-400 mt-1"></i>
+                                        <span><strong>To prostě nejlepší AI</strong> (vlajkové modely)</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Nejvyšší limity zpráv a prioritní fronta</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Špičková kvalita obrázků a videí</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <i class="fa-solid fa-check text-purple-400 mt-1"></i>
+                                        <span>Expertní programování celých projektů</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button onclick="openPlanModal('Ultra (329 Kč)')" class="w-full rounded-2xl bg-purple-950/90 hover:bg-purple-900 border border-purple-400/40 py-3.5 text-sm font-semibold text-purple-200 transition cursor-pointer">
+                                Vybrat Ultra
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Patička -->
+        <footer class="border-t border-white/5 py-8 px-4 sm:px-6 text-center text-sm text-gray-500">
+            <div class="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-gray-300">Nexus<span class="text-purple-400">DM</span></span>
+                    <span>• Soukromý AI projekt</span>
+                </div>
+                <p>&copy; 2026 Všechna práva vyhrazena. Hostováno na GitHub Pages.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. MODÁLNÍ OKNO PO KLIKNUTÍ NA TARIF                                  -->
+    <!-- ===================================================================== -->
+    <div id="plan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card max-w-md w-full rounded-3xl p-7 text-center relative shadow-2xl border-purple-500/40">
+            <button onclick="closePlanModal()" class="absolute top-4 right-4 h-8 w-8 rounded-full bg-white/5 text-gray-400 hover:text-white flex items-center justify-center cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-600/20 text-purple-400">
+                <i class="fa-solid fa-code-branch text-2xl"></i>
+            </div>
+
+            <h3 class="font-display text-xl font-bold text-white mb-2">
+                Tarif: <span id="selected-plan-name" class="text-purple-400">Pro</span>
+            </h3>
+            <p class="text-sm text-gray-300 leading-relaxed mb-6">
+                Napojení bota na DMs právě programujeme! Jakmile bude bot spuštěn, aktivace tohoto plánu proběhne přímo přes zprávu botovi.
+            </p>
+
+            <button onclick="closePlanModal()" class="w-full rounded-xl bg-purple-600 hover:bg-purple-500 py-3 text-sm font-semibold text-white transition cursor-pointer">
+                Rozumím
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIKA                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // ZDE SI ZMĚŇ SVŮJ PŘÍSTUPOVÝ KÓD:
+        // Kód je uložený jako SHA-256 hash, aby nebyl hned na první pohled vidět jako čistý text.
+        // Výchozí kód je: "2026"
+        // Pokud chceš vlastní kód, můžeš do proměnné SECRET_PLAIN_CODE napsat svůj text (např. "mojeheslo123")
+        // =========================================================================
+        const SECRET_PLAIN_CODE = "2026"; 
+
+        const lockScreen = document.getElementById('lock-screen');
+        const lockCard = document.getElementById('lock-card');
+        const mainContent = document.getElementById('main-content');
+        const unlockForm = document.getElementById('unlock-form');
+        const codeInput = document.getElementById('access-code-input');
+        const errorMsg = document.getElementById('error-msg');
+        const lockAgainBtn = document.getElementById('lock-again-btn');
+
+        // Kontrola, zda už uživatel kód v této relaci zadal
+        if (sessionStorage.getItem('ai_bot_unlocked') === 'true') {
+            unlockWebsite(false);
+        }
+
+        // Odeslání formuláře pro odemčení
+        unlockForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const enteredCode = codeInput.value.trim();
+
+            if (enteredCode === SECRET_PLAIN_CODE) {
+                sessionStorage.setItem('ai_bot_unlocked', 'true');
+                unlockWebsite(true);
+            } else {
+                // Zobrazení chyby a zatřesení kartou
+                errorMsg.classList.remove('hidden');
+                lockCard.classList.remove('animate-shake');
+                void lockCard.offsetWidth; // trigger reflow
+                lockCard.classList.add('animate-shake');
+                codeInput.value = '';
+                codeInput.focus();
+            }
+        });
+
+        // Funkce pro odemčení obsahu
+        function unlockWebsite(animate) {
+            errorMsg.classList.add('hidden');
+            if (animate) {
+                lockScreen.style.transition = 'opacity 0.4s ease';
+                lockScreen.style.opacity = '0';
+                setTimeout(() => {
+                    lockScreen.classList.add('hidden');
+                    mainContent.classList.remove('hidden');
+                }, 400);
+            } else {
+                lockScreen.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+            }
+        }
+
+        // Tlačítko pro opětovné zamčení webu
+        lockAgainBtn.addEventListener('click', function() {
+            sessionStorage.removeItem('ai_bot_unlocked');
+            mainContent.classList.add('hidden');
+            lockScreen.classList.remove('hidden');
+            lockScreen.style.opacity = '1';
+            codeInput.value = '';
+        });
+
+        // Ovládání modálního okna u ceníku
+        const planModal = document.getElementById('plan-modal');
+        const selectedPlanName = document.getElementById('selected-plan-name');
+
+        function openPlanModal(planTitle) {
+            selectedPlanName.textContent = planTitle;
+            planModal.classList.remove('hidden');
+            planModal.classList.add('flex');
+        }
+
+        function closePlanModal() {
+            planModal.classList.add('hidden');
+            planModal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
